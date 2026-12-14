@@ -1,0 +1,21 @@
+---
+# Hardening for tasks/system.yml.
+# General system: supported release, updates, banners, misc.
+# STIG rule versions RHEL-09-211xxx
+#
+# Name tasks after what they change, not the rule (no stigrule_<n> / V-<n>),
+# and guard each with: when: "'V-<n>' not in rhel9_stig_skip_rules"
+
+# V-257781 / RHEL-09-211030
+# Same as "systemctl set-default multi-user.target". Takes effect at next boot;
+# the running session is not switched (no "systemctl isolate"), so an active
+# graphical login is not killed.
+- name: Set the default systemd target to multi-user.target
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/multi-user.target
+    dest: /etc/systemd/system/default.target
+    state: link
+    force: true
+  when:
+    - "'V-257781' not in rhel9_stig_skip_rules"
+    - not rhel9_stigrule_257781_gui_approved | bool

@@ -1,0 +1,7 @@
+---
+# Hardening for tasks/audit.yml.
+# auditd configuration and audit rules.
+# STIG rule versions RHEL-09-653xxx, RHEL-09-654xxx
+#
+# Name tasks after what they change, not the rule (no stigrule_<n> / V-<n>),
+# and guard each with: when: "'V-<n>' not in rhel9_stig_skip_rules"

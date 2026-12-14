@@ -1,0 +1,11 @@
+---
+# Apply STIG hardening, then scan and write checklists of the result.
+# Preview the changes first with: ansible-playbook harden.yml --check --diff
+- name: STIG harden
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    rhel9_stig_mode: harden
+  roles:
+    - rhel9

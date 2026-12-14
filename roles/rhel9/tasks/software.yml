@@ -1,0 +1,22 @@
+---
+# Package signing and required/prohibited packages and services.
+# STIG rule versions RHEL-09-214xxx, RHEL-09-215xxx
+
+# V-257837 / RHEL-09-215070
+- name: Collect facts for graphical display manager check
+  ansible.builtin.set_fact:
+    rhel9_stigrule_257837_graphical_installed: "{{ 'xorg-x11-server-common' in ansible_facts.packages }}"
+  when: "'V-257837' not in rhel9_stig_skip_rules"
+
+- name: stigrule_257837 A graphical display manager must not be installed
+  ansible.builtin.debug:
+    msg: >-
+      {% if rhel9_stigrule_257837_graphical_installed %}
+      {% set pkg = ansible_facts.packages['xorg-x11-server-common'][0] %}
+      Package 'xorg-x11-server-common' is installed (version {{ pkg.version }}-{{ pkg.release }}).
+      Verify with the ISSO that a graphical user interface is a documented operational requirement.
+      {%- else %}
+      Package 'xorg-x11-server-common' is not installed.
+      {%- endif %}
+  changed_when: rhel9_stigrule_257837_graphical_installed | bool
+  when: "'V-257837' not in rhel9_stig_skip_rules"

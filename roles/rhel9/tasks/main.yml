@@ -1,0 +1,44 @@
+---
+- name: Stop if the OS is not RHEL 9
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == "RedHat"
+      - ansible_facts['distribution_major_version'] == "9"
+    fail_msg: "This role is only supported on RHEL 9."
+  when: ansible_facts['distribution'] != "Fedora"
+
+- name: Validate STIG mode
+  ansible.builtin.assert:
+    that: rhel9_stig_mode in ['scan', 'harden']
+    fail_msg: "rhel9_stig_mode must be 'scan' or 'harden', got '{{ rhel9_stig_mode }}'."
+    quiet: true
+
+- name: Configure STIG checklist output
+  ansible.builtin.set_fact:
+    stig_cklb_stig_path: "{{ rhel9_stig_path }}"
+    stig_cklb_dir: "{{ rhel9_cklb_dir }}"
+
+- name: Gather package facts
+  ansible.builtin.package_facts:
+    manager: auto
+
+# Hardening runs first; the scan below always runs last, so the checklists
+# reflect the final state. Hardening task names must not contain stigrule_<n>
+# or V-<n>, or the checklist plugins would count their changes as findings.
+- name: Apply STIG hardening by category
+  ansible.builtin.include_tasks: "harden/{{ rhel9_category }}.yml"
+  loop: "{{ rhel9_stig_categories | reject('in', rhel9_stig_skip_categories) | list }}"
+  loop_control:
+    loop_var: rhel9_category
+  when: rhel9_stig_mode == 'harden'
+
+- name: Refresh package facts after hardening
+  ansible.builtin.package_facts:
+    manager: auto
+  when: rhel9_stig_mode == 'harden'
+
+- name: Run STIG checks by category
+  ansible.builtin.include_tasks: "{{ rhel9_category }}.yml"
+  loop: "{{ rhel9_stig_categories | reject('in', rhel9_stig_skip_categories) | list }}"
+  loop_control:
+    loop_var: rhel9_category

@@ -1,0 +1,7 @@
+---
+# Hardening for tasks/logging.yml.
+# rsyslog and remote logging.
+# STIG rule versions RHEL-09-652xxx
+#
+# Name tasks after what they change, not the rule (no stigrule_<n> / V-<n>),
+# and guard each with: when: "'V-<n>' not in rhel9_stig_skip_rules"

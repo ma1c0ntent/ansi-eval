@@ -1,0 +1,40 @@
+---
+# Settings shared by the whole role. Rule-specific settings live in
+# defaults/main/<category>.yml next to tasks/<category>.yml.
+
+# What a run does:
+#   scan   - check every rule and write checklists; changes nothing (default)
+#   harden - apply fixes from tasks/harden/, then scan so the checklists show
+#            the state the system ended up in
+rhel9_stig_mode: scan
+
+# STIG checklist output, read by the stig_cklb and stig_xml callback plugins
+rhel9_stig_path: "{{ role_path }}/files/U_RHEL_9_STIG_V2R10_Manual-xccdf.xml"
+rhel9_cklb_dir: "{{ role_path }}/files/checklists"
+
+# Check categories, one task file each under tasks/ (run in this order).
+rhel9_stig_categories:
+  - system
+  - boot
+  - kernel
+  - software
+  - filesystem
+  - file_permissions
+  - network
+  - ssh
+  - gui
+  - usb
+  - accounts
+  - access_control
+  - authentication
+  - integrity
+  - logging
+  - audit
+  - crypto
+
+# Categories to leave out of a run, e.g. -e '{"rhel9_stig_skip_categories": ["gui"]}'
+rhel9_stig_skip_categories: []
+
+# Individual rules to leave out of a run, by group ID, e.g. ["V-257837"].
+# Skipped rules are reported as Not_Reviewed in the checklists.
+rhel9_stig_skip_rules: []

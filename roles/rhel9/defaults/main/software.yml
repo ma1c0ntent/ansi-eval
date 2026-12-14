@@ -1,0 +1,6 @@
+---
+# Settings for tasks/software.yml (STIG sections RHEL-09-214xxx, RHEL-09-215xxx).
+# Only rules that check against a configurable value need an entry here.
+
+# The default-target part of the V-257837 fix is handled by V-257781
+# (tasks/harden/system.yml).

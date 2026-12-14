@@ -1,0 +1,10 @@
+---
+# Check every STIG rule and write checklists. Changes nothing on the hosts.
+- name: STIG scan
+  hosts: all
+  become: false
+  gather_facts: true
+  vars:
+    rhel9_stig_mode: scan
+  roles:
+    - rhel9

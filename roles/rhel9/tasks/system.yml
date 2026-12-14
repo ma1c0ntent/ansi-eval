@@ -1,0 +1,32 @@
+---
+# General system: supported release, updates, banners, misc.
+# STIG rule versions RHEL-09-211xxx
+
+# V-257781 / RHEL-09-211030
+- name: Collect default systemd target
+  ansible.builtin.command: systemctl get-default
+  register: rhel9_stigrule_257781_default_target
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: "'V-257781' not in rhel9_stig_skip_rules"
+
+- name: stigrule_257781 The graphical display manager must not be the default target unless approved
+  vars:
+    _result: "{{ rhel9_stigrule_257781_default_target }}"
+    _target: "{{ _result.stdout | default('') | trim }}"
+    _ok: "{{ _result.rc == 0 }}"
+    _compliant: "{{ _target == 'multi-user.target' }}"
+    _verdict: >-
+      {{ 'The system boots to multi-user.target.' if _compliant | bool
+         else 'The default target is not multi-user.target, but a graphical user interface is approved by the ISSO (rhel9_stigrule_257781_gui_approved).'
+         if rhel9_stigrule_257781_gui_approved | bool
+         else 'The default target is not multi-user.target and no ISSO approval for a graphical user interface is recorded.' }}
+  ansible.builtin.debug:
+    msg: |-
+      $ systemctl get-default
+      {{ _target if _ok | bool else (_result.stderr | trim) }}
+
+      {{ _verdict if _ok | bool else 'Could not determine the default target (systemctl returned ' ~ _result.rc ~ ').' }}
+  changed_when: not (_ok | bool) or not (_compliant | bool or rhel9_stigrule_257781_gui_approved | bool)
+  when: "'V-257781' not in rhel9_stig_skip_rules"

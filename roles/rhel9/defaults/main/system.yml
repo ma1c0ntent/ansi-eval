@@ -1,0 +1,6 @@
+---
+# Settings for tasks/system.yml (STIG section RHEL-09-211xxx).
+
+# V-257781 (RHEL-09-211030): set to true when the ISSO has documented an
+# operational requirement for a graphical user interface on these hosts.
+rhel9_stigrule_257781_gui_approved: false
